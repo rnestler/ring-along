@@ -42,8 +42,8 @@ Below: bell numbers per lyric line, **transcribed as-is from a scan of the sheet
 Some arrangements are simplified versus the well-known melody (e.g. Mary Had a Little Lamb
 line 1 ends 3 3 3 instead of 3 5 5). Double-check against the scan if anything looks off.
 
-**The sheet has no rhythm. Note durations (and tempo) still need to be added for every song.**
-Syllable-to-note alignment also needs to be worked out.
+The sheet has no rhythm. Rhythm, tempo and syllable alignment were added in `songs/*.abc`;
+the Brahms Lullaby alignment (lines 1–2) is still a best guess.
 
 ```
 MARY HAD A LITTLE LAMB
@@ -93,20 +93,29 @@ LULLABY (Brahms)
 3 1 4 3 2 1                              | May thy slumber be blessed!
 ```
 
-## Open questions (not decided yet)
+## Decisions (v1)
 
-- **Platform:** browser web app, tablet app, or something else? Big screen (TV) for a group?
-- **One kid or a group?** With 8 bells, several kids can each hold one or two bells —
-  the UI could highlight "your" lanes per player.
-- **Scoring / hit detection:** pure play-along display (no detection), or listen via the
-  microphone and detect which bell rang (pitch detection) to give feedback? Keep it
-  encouraging for kids — no harsh "miss" penalties.
-- **Audio:** optional backing track / metronome / count-in; optional "demo" mode that
-  plays the tune so kids can learn it first.
-- **Song format:** suggested per note: `bell` (1–8), `duration` (in beats), `syllable`;
-  per song: `title`, `tempo` (BPM), `timeSignature`. Store as JSON so new songs can be added.
-- **Tempo control:** slow mode for practice.
-- Exact pitch range of the bells is unknown (needed if doing pitch detection).
+- **Platform:** static HTML + JavaScript (ES modules, no build step, no npm dependencies),
+  served over http (GitHub Pages or `python -m http.server`). Shown on a **TV/projector**.
+- **Group play:** kids share the bells; one lane per bell, only lanes the song uses are shown.
+- **Calm UI for young kids:** soft dark background; only motion is the scrolling and a soft
+  glow on the bell icon while its note sounds. No scores, no "miss".
+- **Layout:** notes move right to left in horizontal lanes (bell 1 at the bottom); lyrics in
+  a strip at the bottom, each syllable under its note.
+- **Audio:** count-in + optional quiet metronome. The app never plays the melody.
+- **Speed:** Slow (0.6×) / Normal.
+- **Controls:** keyboard, mouse and presenter remote (PageUp/PageDown/arrows, '.'/b, F5).
+- **Song format:** a subset of ABC notation in `songs/*.abc` (see `docs/song-format.md`).
+  Songs follow the well-known tunes; differences from the printed sheet are listed in
+  `docs/songs.md` and must be kept up to date.
+- **Tests:** `node --test` (parser + all bundled songs).
+
+## Still open
+
+- Microphone pitch detection as a later extra (`activeNotesAt` in `js/player.js` is the hook).
+  The exact pitch range of the bells is unknown.
+- Demo mode that plays the tune so kids can learn it first.
+- Per-player lane highlighting.
 
 ## Useful references
 

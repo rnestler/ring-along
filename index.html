@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ring Along</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <section class="screen" id="screen-list">
+    <header class="list-header">
+      <h1>Ring Along</h1>
+      <p class="subtitle">Play songs on your Rainbow Music Bells</p>
+    </header>
+    <p class="error" id="list-error" hidden></p>
+    <div class="song-list" id="song-list"></div>
+    <p class="hint">▲ ▼ choose a song · Enter to open</p>
+  </section>
+
+  <section class="screen" id="screen-ready" hidden>
+    <h1 id="ready-title"></h1>
+    <p class="subtitle">Get your bells!</p>
+    <div class="ready-bells" id="ready-bells"></div>
+    <div class="options">
+      <div class="toggle-group" role="group" aria-label="Speed">
+        <button type="button" class="toggle" id="speed-slow">🐢 Slow</button>
+        <button type="button" class="toggle" id="speed-normal">Normal</button>
+      </div>
+      <button type="button" class="toggle" id="metronome">Metronome: off</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="secondary" id="ready-back">◀ Songs</button>
+      <button type="button" class="primary" id="start">Start ▶</button>
+    </div>
+    <p class="hint">Space or ▶ to start · S speed · M metronome · Esc back</p>
+  </section>
+
+  <section class="screen screen-play" id="screen-play" hidden>
+    <canvas id="stage"></canvas>
+    <div class="play-bar">
+      <button type="button" class="small" id="play-back">◀</button>
+      <span id="play-title"></span>
+      <button type="button" class="small" id="pause">❚❚</button>
+    </div>
+    <div class="pause-overlay" id="pause-overlay" hidden>
+      <p>Paused</p>
+      <p class="hint">Space to go on</p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-done" hidden>
+    <p class="well-done">Well done!</p>
+    <p class="subtitle" id="done-title"></p>
+    <div class="actions">
+      <button type="button" class="secondary" id="choose">◀ Choose song</button>
+      <button type="button" class="primary" id="again">Play again ▶</button>
+    </div>
+  </section>
+</body>
+</html>
