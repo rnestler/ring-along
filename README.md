@@ -6,7 +6,9 @@ A calm play-along screen for young kids: coloured notes slide toward a line, one
 bell, with the lyrics underneath. The kids ring the real bells; the app only shows *when*.
 Made for a TV or projector, with a group of kids sharing the 8 bells.
 
-## Run it
+**Play it: <https://ring-along.rnstlr.ch/>**
+
+## Run it locally
 
 It is a static web page (HTML + JavaScript, no build step). Browsers do not load the song
 files from `file://`, so serve the folder:
@@ -16,7 +18,7 @@ python -m http.server 8000
 # open http://localhost:8000
 ```
 
-It also works on GitHub Pages.
+The live site is served by GitHub Pages from `main`.
 
 ## Controls
 
