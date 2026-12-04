@@ -154,3 +154,51 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 /* Done */
 .well-done { margin: 0; font-size: 4.5rem; font-weight: 700; color: var(--accent); }
+
+/* Phone remote: QR code / status on the TV's song list */
+#screen-list { position: relative; }
+.remote-box {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 12rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.remote-box p { margin: 0; }
+.remote-qr { display: block; width: 7rem; height: 7rem; border-radius: 0.5rem; overflow: hidden; }
+.remote-qr svg { display: block; width: 100%; height: 100%; }
+.remote-hint { color: var(--muted); }
+
+/* Phone remote page */
+body.remote {
+  height: auto;
+  min-height: 100%;
+  font-size: 18px;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+}
+body.remote main { display: flex; flex-direction: column; gap: 1rem; }
+body.remote main[hidden] { display: none; }
+body.remote h2 { margin: 0.5rem 0 0; font-size: 1.2rem; color: var(--muted); }
+.remote-status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.remote-status strong { color: var(--text); font-size: 1.3rem; }
+.remote-note { margin: 0; color: var(--accent); }
+.remote-note[hidden] { display: none; }
+.remote-controls { display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem; }
+.remote-controls button { padding: 1.1rem 0.5rem; font-size: 1.3rem; }
+.remote-options { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.remote-options .toggle { font-size: 1rem; }
+.remote-songs { display: flex; flex-direction: column; gap: 0.6rem; }
+.remote-songs .card-title { font-size: 1.15rem; }
+body.remote button:disabled { opacity: 0.4; cursor: default; }

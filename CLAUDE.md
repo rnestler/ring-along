@@ -105,6 +105,10 @@ LULLABY (Brahms)
 - **Audio:** count-in + optional quiet metronome. The app never plays the melody.
 - **Speed:** Slow (0.6×) / Normal.
 - **Controls:** keyboard, mouse and presenter remote (PageUp/PageDown/arrows, '.'/b, F5).
+- **Phone remote:** `remote.html`, paired via a QR code on the TV's song list. WebRTC data
+  channel with PeerJS (its free public server only for pairing); protocol in `js/link.js`,
+  TV side in `js/remote-host.js`. Sound needs one key press/click on the TV first
+  (`audioReady`). Libraries are copied into `vendor/`, no CDN.
 - **Song format:** a subset of ABC notation in `songs/*.abc` (see `docs/song-format.md`).
   Songs follow the well-known tunes; differences from the printed sheet are listed in
   `docs/songs.md` and must be kept up to date.
