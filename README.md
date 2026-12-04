@@ -30,6 +30,19 @@ The live site is served by GitHub Pages from `main`.
 | Slow / Normal | S | |
 | Metronome on / off | M | |
 
+## Phone remote
+
+The song list on the TV shows a QR code. Scan it with a phone to open a remote control:
+pick a song, start, pause, go back, switch Slow/Normal and the metronome, and see what the
+TV is doing. Several phones can connect at once.
+
+- Browsers only allow sound after someone presses a key or clicks on the TV page, so do that
+  once before starting a song from the phone. The phone shows a reminder until then.
+- Phone and TV connect directly over WebRTC. Only the pairing goes through the free public
+  [PeerJS](https://peerjs.com/) server, so the remote needs internet access, and on some
+  restricted networks the direct connection may fail. Keyboard and clicker always keep working.
+- The libraries are copied into `vendor/` (PeerJS 1.5.5, qrcode-generator 2.0.4, both MIT).
+
 ## Songs
 
 Songs are ABC notation files in `songs/`. See [docs/song-format.md](docs/song-format.md)

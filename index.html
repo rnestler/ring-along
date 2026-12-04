@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ring Along</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/peerjs-1.5.5.min.js"></script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
     <p class="error" id="list-error" hidden></p>
     <div class="song-list" id="song-list"></div>
     <p class="hint">▲ ▼ choose a song · Enter to open</p>
+    <aside class="remote-box" id="remote-box" aria-live="polite"></aside>
   </section>
 
   <section class="screen" id="screen-ready" hidden>
