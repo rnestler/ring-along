@@ -1,0 +1,31 @@
+# The songs and the printed sheet
+
+The bell numbers come from the song sheet that comes with the bells. The sheet has no rhythm,
+so all rhythms and tempos are new. Where the sheet differs from the well-known tune, the
+songs follow the well-known tune; every such change is listed here.
+
+| Song | Melody changes vs. the sheet | Notes |
+|---|---|---|
+| Mary Had a Little Lamb | Line 1 ends `3 5 5` ("little lamb") instead of `3 3 3`. | |
+| Old MacDonald | "**With a** moo-moo here, **and a** moo-moo there": `1 1` instead of `4 4` on the two pickups. | Line 3 becomes `1 1 4 4 4 1 1 4 4 4`. |
+| Jingle Bells | none | Chorus only, with the second ending ("one-horse open sleigh"). |
+| Twinkle, Twinkle | none | "di-a-mond" is sung as two syllables, "dia-mond". |
+| Row, Row, Row Your Boat | none | In 6/8. |
+| Joy to the World | none | The sheet's line 3 also holds the first "and heav'n and nature sing", which its lyrics leave out. Melismas (one syllable over two notes) are shown with `_`. |
+| London Bridge | none | |
+| Lullaby (Brahms) | none | The sheet's line break falls two notes late ("be-dight" / "With"). **The syllable alignment of the first two lines is a best guess**: check by singing. |
+
+## Tempos
+
+| Song | Metre | Tempo |
+|---|---|---|
+| Mary Had a Little Lamb | 4/4 | ♩ = 100 |
+| Old MacDonald | 4/4 | ♩ = 100 |
+| Jingle Bells | 4/4 | ♩ = 100 |
+| Twinkle, Twinkle | 4/4 | ♩ = 90 |
+| Row, Row, Row Your Boat | 6/8 | ♩. = 60 |
+| Joy to the World | 2/4 | ♩ = 66 |
+| London Bridge | 4/4 | ♩ = 100 |
+| Lullaby (Brahms) | 3/4 | ♩ = 60 |
+
+"Slow" in the app plays at 60 % of these.

@@ -1,0 +1,10 @@
+{
+  "name": "ring-along",
+  "private": true,
+  "type": "module",
+  "description": "Play songs on your Rainbow Music Bells",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python -m http.server 8000"
+  }
+}
