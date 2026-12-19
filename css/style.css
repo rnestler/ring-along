@@ -155,24 +155,26 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 /* Done */
 .well-done { margin: 0; font-size: 4.5rem; font-weight: 700; color: var(--accent); }
 
-/* Phone remote: QR code / status on the TV's song list */
+/* Phone remote: button on the song list and the QR code overlay */
 #screen-list { position: relative; }
-.remote-box {
-  position: absolute;
-  right: 1.5rem;
-  bottom: 1.5rem;
+.remote-button { position: absolute; right: 1.5rem; bottom: 1.5rem; }
+.remote-button[hidden] { display: none; }
+.qr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
-  max-width: 12rem;
-  color: var(--muted);
-  font-size: 0.85rem;
+  justify-content: center;
+  gap: 1.5rem;
+  background: rgba(21, 26, 46, 0.94);
+  cursor: pointer;
 }
-.remote-box p { margin: 0; }
-.remote-qr { display: block; width: 7rem; height: 7rem; border-radius: 0.5rem; overflow: hidden; }
-.remote-qr svg { display: block; width: 100%; height: 100%; }
-.remote-hint { color: var(--muted); }
+.qr-overlay[hidden] { display: none; }
+.qr-title { margin: 0; font-size: 2rem; }
+.qr-code { width: min(65vh, 80vw); aspect-ratio: 1; border-radius: 1rem; overflow: hidden; }
+.qr-code svg { display: block; width: 100%; height: 100%; }
 
 /* Phone remote page */
 body.remote {

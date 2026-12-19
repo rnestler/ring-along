@@ -21,6 +21,8 @@ const KEYS = {
   S: 'speed',
   m: 'metronome',
   M: 'metronome',
+  r: 'remote',
+  R: 'remote',
 };
 
 /** Call handler(action) for each mapped key press. */

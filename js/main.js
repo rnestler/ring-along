@@ -7,6 +7,7 @@ import { Clicker } from './audio.js';
 import { Renderer } from './render.js';
 import { onAction } from './input.js';
 import { RemoteHost } from './remote-host.js';
+import qrcode from '../vendor/qrcode-generator-2.0.4.mjs';
 
 const $ = (id) => document.getElementById(id);
 
@@ -204,9 +205,15 @@ async function togglePause() {
 // ---------- Actions ----------
 
 function act(action) {
+  // Any key closes the QR code overlay.
+  if (!$('qr-overlay').hidden) {
+    hideQr();
+    return;
+  }
   switch (state.screen) {
     case 'list':
-      if (action === 'ok') openSong();
+      if (action === 'remote') showQr();
+      else if (action === 'ok') openSong();
       else if (action === 'next') moveSelection(1);
       else if (action === 'prev') moveSelection(-1);
       break;
@@ -271,11 +278,32 @@ function remoteCommand(cmd) {
 }
 
 remote = new RemoteHost({
-  box: $('remote-box'),
   getState: () => ({ ...state, paused: state.player?.paused }),
   onCommand: remoteCommand,
+  onConnect: hideQr,
 });
-remote.start();
+const hasRemote = remote.start();
+$('remote-button').hidden = !hasRemote;
+
+// The QR code is only shown on request, large enough to scan from the sofa.
+function showQr() {
+  if (!hasRemote) return;
+  const box = $('qr-code');
+  if (!box.firstChild) {
+    const qr = qrcode(0, 'M');
+    qr.addData(remote.url);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true, alt: 'QR code for the phone remote' });
+  }
+  $('qr-overlay').hidden = false;
+}
+
+function hideQr() {
+  $('qr-overlay').hidden = true;
+}
+
+click('remote-button', showQr);
+$('qr-overlay').addEventListener('click', hideQr);
 
 // ---------- Start ----------
 
