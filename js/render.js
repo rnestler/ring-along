@@ -66,6 +66,13 @@ export class Renderer {
 
   setSong(song) {
     this.song = song;
+    // The next note on the same bell, which makes a note waiting at the hit line shrink.
+    this.nextInLane = new Map();
+    const last = new Map();
+    for (const n of song.notes) {
+      if (last.has(n.bell)) this.nextInLane.set(last.get(n.bell), n);
+      last.set(n.bell, n);
+    }
     // A held syllable (w: "_") stays visible and highlighted until the hold ends.
     this.lyrics = [];
     song.notes.forEach((n, i) => {
@@ -205,6 +212,11 @@ export class Renderer {
       if (x - r > w) break; // notes are in time order
       const alpha = beat >= end ? 1 - (beat - end) / FADE_BEATS : 1;
       const hx = Math.max(x, hitX);
+      // A note waiting at the hit line shrinks as the next note on its bell comes in.
+      const next = this.nextInLane.get(n);
+      const room = next ? hitX + (next.startBeat - beat) * pxPerBeat - hx - r * 1.1 : r;
+      const nr = Math.max(0, Math.min(r, room));
+      if (nr < r * 0.25) continue;
       const tailEnd = hitX + (end - beat) * pxPerBeat - r * 0.4;
       const info = bellInfo(n.bell);
       const y = laneY.get(n.bell);
@@ -216,7 +228,7 @@ export class Renderer {
         c.roundRect(hx, y - th / 2, tailEnd - hx, th, th / 2);
         c.fill();
       }
-      this.drawBell(hx, y, r, info, alpha);
+      this.drawBell(hx, y, nr, info, alpha);
     }
 
     // Bell icons on the left, with a soft halo while their note sounds.
