@@ -6,7 +6,7 @@ A calm play-along screen for young kids: coloured notes slide toward a line, one
 bell, with the lyrics underneath. The kids ring the real bells; the app only shows *when*.
 To learn a new song first, switch on **Melody** and the app plays the tune along with the notes
 (or only the chord roots, or both).
-For the youngest, **Easy** shows only the root of each chord: one bell per bar (or chord change) instead of the melody.
+For the youngest, **Easy** shows only the root of each chord instead of the melody: one bell at a time, rung on the beats where the melody rings.
 Made for a TV or projector, with a group of kids sharing the 8 bells.
 
 **Play it: <https://ring-along.rnstlr.ch/>**

@@ -1,5 +1,6 @@
-// Easy mode: instead of the melody, ring the root of the chord, once per bar and again
-// at every chord change. The lyrics and the melody preview still follow the tune.
+// Easy mode: instead of the melody, ring the root of the chord: at every bar line, at every
+// chord change, and on every other beat where the melody starts a note (not in a rest or
+// while the melody holds a longer note). The lyrics and the melody preview still follow the tune.
 
 const EPS = 1e-9;
 
@@ -8,9 +9,14 @@ export function easyVersion(song) {
   const chords = song.chords ?? [];
   if (!chords.length) return null;
 
-  // A new note at every bar line and every chord change, from the first chord on.
+  // A new note at every bar line and every chord change, from the first chord on,
+  // and on the beats where the melody rings a new note.
   const starts = new Set(chords.map((c) => c.startBeat));
   for (let b = song.barOffset; b < song.totalBeats - EPS; b += song.beatsPerBar) starts.add(b);
+  for (const n of song.notes) {
+    const fromBar = n.startBeat - song.barOffset;
+    if (!n.hold && Math.abs(fromBar - Math.round(fromBar)) < EPS) starts.add(n.startBeat);
+  }
   const times = [...starts].filter((t) => t >= chords[0].startBeat - EPS && t < song.totalBeats - EPS);
   times.sort((a, b) => a - b);
 

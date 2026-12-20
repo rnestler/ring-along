@@ -107,7 +107,8 @@ LULLABY (Brahms)
   in "both") plays the tune with a soft synthesized bell (bells 1–8 = C5–C6, rings and fades like a
   real bell); volume in `MELODY_VOLUME` in `js/audio.js`.
 - **Easy mode:** toggle (key E) that replaces the melody by the chord roots from the songs'
-  ABC chord symbols, a note at every bar line and chord change (`js/easy.js`). Lyrics and
+  ABC chord symbols, a note at every bar line, chord change and beat where the melody starts
+  a note (not in rests or held notes) (`js/easy.js`). Lyrics and
   the melody preview keep following the tune. Every song needs chords (tested).
 - **Speed:** Slow (0.6×) / Normal.
 - **Controls:** keyboard, mouse and presenter remote (PageUp/PageDown/arrows, '.'/b, F5).

@@ -16,17 +16,23 @@ test('a chord whose root has no bell is an error', () => {
   assert.throws(() => parseAbc(tune('"F#m" C D E F |')), AbcError);
 });
 
-test('easy mode rings the chord root every bar and at every chord change', () => {
-  const s = parseAbc(tune('"C" E D C D | E E E2 | "G" D D "C" E2 |'));
+test('easy mode rings the chord root on the beats where the melody rings', () => {
+  // Not while the melody holds a note (E2, D-D), rests (z) or between beats (D/).
+  const s = parseAbc(tune('"C" E D C D | E E E2 | "G" D2- D z | D/ D/ D "C" E2 |'));
   const e = easyVersion(s);
-  assert.deepEqual(simple(e.notes), [[1, 0, 4], [1, 4, 4], [5, 8, 2], [1, 10, 2]]);
+  assert.deepEqual(simple(e.notes), [
+    [1, 0, 1], [1, 1, 1], [1, 2, 1], [1, 3, 1],
+    [1, 4, 1], [1, 5, 1], [1, 6, 2],
+    [5, 8, 4],
+    [5, 12, 1], [5, 13, 1], [1, 14, 2],
+  ]);
   assert.deepEqual(e.usedBells, [1, 5]);
   assert.equal(e.tune, s.notes, 'lyrics and the melody preview keep the tune');
 });
 
 test('easy mode skips a pickup before the first chord', () => {
   const s = parseAbc(tune('G | "C" C2 E2 | "F" F4 |'));
-  assert.deepEqual(simple(easyVersion(s).notes), [[1, 1, 4], [4, 5, 4]]);
+  assert.deepEqual(simple(easyVersion(s).notes), [[1, 1, 2], [1, 3, 2], [4, 5, 4]]);
 });
 
 test('a song without chords has no easy version', () => {

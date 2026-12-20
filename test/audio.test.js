@@ -16,10 +16,10 @@ test('melodyVoices plays the tune, the chord roots, or both', () => {
   const bells = (v) => v.notes.map((n) => n.bell);
   assert.deepEqual(melodyVoices(song, 'off'), []);
   assert.deepEqual(melodyVoices(song, 'tune').map(bells), [[3, 2, 1, 2, 2, 1]]);
-  assert.deepEqual(melodyVoices(song, 'chords').map(bells), [[1, 5, 1]]);
+  assert.deepEqual(melodyVoices(song, 'chords').map(bells), [[1, 1, 1, 1, 5, 1]]);
   const both = melodyVoices(song, 'both');
   assert.deepEqual(both.map((v) => v.octave), [0, -1]);
   // In easy mode the same settings still mean the same sounds.
   assert.deepEqual(melodyVoices(easyVersion(song), 'tune').map(bells), [[3, 2, 1, 2, 2, 1]]);
-  assert.deepEqual(melodyVoices(easyVersion(song), 'chords').map(bells), [[1, 5, 1]]);
+  assert.deepEqual(melodyVoices(easyVersion(song), 'chords').map(bells), [[1, 1, 1, 1, 5, 1]]);
 });

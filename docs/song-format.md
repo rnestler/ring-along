@@ -58,8 +58,9 @@ With `L:1/4`: `C` = 1 beat, `C2` = 2, `C3/2` = 1½, `C/` or `C/2` = ½, `C//` = 
 - Bar lines `|` `||` `|]` are for reading only, but the tests check that every bar is full.
   A short first bar is a pickup and is fine.
 - Chord symbols in quotes (`"C"`, `"G7"`, `"Am"`) give **easy mode** its notes: instead of
-  the melody, the kids ring the chord's root (`"G7"` → bell 5) at every bar line and at every
-  chord change. Put a chord before the note where it starts; it lasts until the next one.
+  the melody, the kids ring the chord's root (`"G7"` → bell 5) at every bar line, at every
+  chord change and on every beat where the melody starts a note (not in rests, not while the
+  melody holds a longer note). Put a chord before the note where it starts; it lasts until the next one.
   The root must be a bell (no `"Bb"` or `"F#m"`). A song without chords has no easy mode.
 - Annotations (quotes starting with `^` or `_`) are shown in the lyric strip at the next
   note or rest, like a syllable: `"_👏"z` shows a clap hint during a rest.
