@@ -102,7 +102,9 @@ LULLABY (Brahms)
   glow on the bell icon while its note sounds. No scores, no "miss".
 - **Layout:** notes move right to left in horizontal lanes (bell 1 at the bottom); lyrics in
   a strip at the bottom, each syllable under its note.
-- **Audio:** count-in + optional quiet metronome. The app never plays the melody.
+- **Audio:** count-in + optional quiet metronome. Optional **Melody** toggle (off by default,
+  key P) plays the tune with a soft synthesized bell (bells 1–8 = C5–C6, rings and fades like a
+  real bell); volume in `MELODY_VOLUME` in `js/audio.js`.
 - **Speed:** Slow (0.6×) / Normal.
 - **Controls:** keyboard, mouse and presenter remote (PageUp/PageDown/arrows, '.'/b, F5).
 - **Phone remote:** `remote.html`, paired via a QR code shown on request (button / R key on
@@ -118,7 +120,6 @@ LULLABY (Brahms)
 
 - Microphone pitch detection as a later extra (`activeNotesAt` in `js/player.js` is the hook).
   The exact pitch range of the bells is unknown.
-- Demo mode that plays the tune so kids can learn it first.
 - Per-player lane highlighting.
 
 ## Useful references

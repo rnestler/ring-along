@@ -167,6 +167,8 @@ function render() {
   $('r-normal').setAttribute('aria-pressed', s.speed === 'normal');
   $('r-metronome').setAttribute('aria-pressed', s.metronome);
   $('r-metronome').textContent = s.metronome ? 'Metronome: on' : 'Metronome: off';
+  $('r-melody').setAttribute('aria-pressed', s.melody);
+  $('r-melody').textContent = s.melody ? 'Melody: on' : 'Melody: off';
 
   renderSongs(s);
   setEnabled(true);
@@ -179,6 +181,7 @@ $('r-back').addEventListener('click', () => send({ type: 'action', action: 'back
 $('r-slow').addEventListener('click', () => send({ type: 'speed', value: 'slow' }));
 $('r-normal').addEventListener('click', () => send({ type: 'speed', value: 'normal' }));
 $('r-metronome').addEventListener('click', () => send({ type: 'metronome', value: !state?.metronome }));
+$('r-melody').addEventListener('click', () => send({ type: 'melody', value: !state?.melody }));
 
 // A phone that slept usually lost the connection: reconnect right away.
 document.addEventListener('visibilitychange', () => {

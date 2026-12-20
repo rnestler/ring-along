@@ -21,6 +21,8 @@ const KEYS = {
   S: 'speed',
   m: 'metronome',
   M: 'metronome',
+  p: 'melody',
+  P: 'melody',
   r: 'remote',
   R: 'remote',
 };
