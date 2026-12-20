@@ -116,7 +116,9 @@ LULLABY (Brahms)
   `docs/songs.md` and must be kept up to date.
 - **Private songs:** songs that may not be published (copyright) go into the git-ignored
   `songs/private/` (own `index.json`, plus `NOTES.md` with the adaptations); loaded only if
-  present, so they never reach the public repo or site.
+  present. For the live site, `node tools/lock-songs.mjs` encrypts them into
+  `songs/locked.json` (AES-GCM, PBKDF2; `js/lock.js`), unlocked with a password via
+  "🔒 More songs". Never commit the password or the plain songs.
 - **Tests:** `node --test` (parser + all bundled songs).
 
 ## Still open

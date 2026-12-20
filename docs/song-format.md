@@ -7,7 +7,8 @@ its name to `songs/index.json`. Run `node --test` to check it.
 
 Songs that may not be published (still under copyright) go into `songs/private/`, with
 their own `songs/private/index.json`. That folder is git-ignored: its songs show up when
-you run Ring Along locally, never on the live site, and `node --test` checks them too.
+you run Ring Along locally, and `node --test` checks them too. `node tools/lock-songs.mjs`
+encrypts them into `songs/locked.json` for the live site (unlocked there with a password).
 
 ## Example
 

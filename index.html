@@ -17,8 +17,22 @@
     <p class="error" id="list-error" hidden></p>
     <div class="song-list" id="song-list"></div>
     <p class="hint">▲ ▼ choose a song · Enter to open · R phone remote</p>
-    <button type="button" class="small remote-button" id="remote-button" hidden>📱 Phone remote</button>
+    <div class="corner-buttons">
+      <button type="button" class="small" id="lock-button" hidden>🔒 More songs</button>
+      <button type="button" class="small" id="remote-button" hidden>📱 Phone remote</button>
+    </div>
   </section>
+
+  <form class="qr-overlay lock-overlay" id="lock-overlay" hidden>
+    <p class="qr-title">Password for the family songs</p>
+    <input type="password" id="lock-password" autocomplete="current-password" aria-label="Password">
+    <label class="lock-remember"><input type="checkbox" id="lock-remember" checked> Remember on this device</label>
+    <p class="error" id="lock-error" hidden></p>
+    <div class="actions">
+      <button type="button" class="secondary" id="lock-cancel">Cancel</button>
+      <button type="submit" class="primary" id="lock-ok">Unlock</button>
+    </div>
+  </form>
 
   <div class="qr-overlay" id="qr-overlay" hidden>
     <p class="qr-title">Scan with your phone to use it as a remote</p>
