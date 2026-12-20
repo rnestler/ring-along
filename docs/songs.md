@@ -15,6 +15,12 @@ songs follow the well-known tune; every such change is listed here.
 | London Bridge | none | |
 | Lullaby (Brahms) | none | The sheet's line break falls two notes late ("be-dight" / "With"). **The syllable alignment of the first two lines is a best guess**: check by singing. |
 
+## Songs not on the sheet
+
+| Song | Changes | Notes |
+|---|---|---|
+| We Wish You a Merry Christmas | Played in F (bells 1–8 = the C below to the C above). The tune has one B♭ ("**a** Merry Christmas" in line 2), which no bell plays: it is played as A (bell 6), so the bar is `6 6 6 6 5` instead of `6 6 ♭7 6 5`. | Traditional English words. |
+
 ## Tempos
 
 | Song | Metre | Tempo |
@@ -27,5 +33,6 @@ songs follow the well-known tune; every such change is listed here.
 | Joy to the World | 2/4 | ♩ = 66 |
 | London Bridge | 4/4 | ♩ = 100 |
 | Lullaby (Brahms) | 3/4 | ♩ = 60 |
+| We Wish You a Merry Christmas | 3/4 | ♩ = 100 |
 
 "Slow" in the app plays at 60 % of these.

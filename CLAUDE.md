@@ -114,6 +114,9 @@ LULLABY (Brahms)
 - **Song format:** a subset of ABC notation in `songs/*.abc` (see `docs/song-format.md`).
   Songs follow the well-known tunes; differences from the printed sheet are listed in
   `docs/songs.md` and must be kept up to date.
+- **Private songs:** songs that may not be published (copyright) go into the git-ignored
+  `songs/private/` (own `index.json`, plus `NOTES.md` with the adaptations); loaded only if
+  present, so they never reach the public repo or site.
 - **Tests:** `node --test` (parser + all bundled songs).
 
 ## Still open

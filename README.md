@@ -54,6 +54,9 @@ Songs are ABC notation files in `songs/`. See [docs/song-format.md](docs/song-fo
 to add one, and [docs/songs.md](docs/songs.md) for how the bundled songs differ from the
 printed sheet.
 
+Songs that may not be published go into the git-ignored `songs/private/` folder (with its
+own `index.json`); they appear only when running locally.
+
 ## Tests
 
 ```sh
