@@ -5,7 +5,7 @@ import { loadSongs, loadLocked, songsFromLocked } from './song.js';
 import { keyFor, unlockSongs, exportKey } from './lock.js';
 import { Player } from './player.js';
 import { easyVersion } from './easy.js';
-import { Clicker } from './audio.js';
+import { Clicker, MELODY_MODES } from './audio.js';
 import { Renderer } from './render.js';
 import { onAction } from './input.js';
 import { RemoteHost } from './remote-host.js';
@@ -20,7 +20,7 @@ const state = {
   song: null,
   speed: 'normal',
   metronome: false,
-  melody: false, // play the tune along with the notes
+  melody: 'off', // play along: off, tune, chords (the roots easy mode rings) or both
   easy: false, // ring only the chord roots (songs with chord symbols)
   audioCtx: null,
   audioReady: false, // browsers allow sound only after a key press or click on the page
@@ -142,8 +142,8 @@ function updateToggles() {
   $('speed-normal').setAttribute('aria-pressed', state.speed === 'normal');
   $('metronome').setAttribute('aria-pressed', state.metronome);
   $('metronome').textContent = state.metronome ? 'Metronome: on' : 'Metronome: off';
-  $('melody').setAttribute('aria-pressed', state.melody);
-  $('melody').textContent = state.melody ? 'Melody: on' : 'Melody: off';
+  $('melody').setAttribute('aria-pressed', state.melody !== 'off');
+  $('melody').textContent = `Melody: ${state.melody}`;
   const canEasy = !!state.song?.chords?.length;
   $('easy').disabled = !canEasy;
   $('easy').title = canEasy ? '' : 'This song has no chords yet';
@@ -240,7 +240,7 @@ function act(action) {
       else if (action === 'prev' || action === 'back') show('list');
       else if (action === 'speed') { state.speed = state.speed === 'slow' ? 'normal' : 'slow'; updateToggles(); }
       else if (action === 'metronome') { state.metronome = !state.metronome; updateToggles(); }
-      else if (action === 'melody') { state.melody = !state.melody; updateToggles(); }
+      else if (action === 'melody') nextMelody();
       else if (action === 'easy') toggleEasy(!state.easy);
       break;
     case 'play':
@@ -260,7 +260,12 @@ const click = (id, fn) => $(id).addEventListener('click', (e) => { e.currentTarg
 click('speed-slow', () => { state.speed = 'slow'; updateToggles(); });
 click('speed-normal', () => { state.speed = 'normal'; updateToggles(); });
 click('metronome', () => { state.metronome = !state.metronome; updateToggles(); });
-click('melody', () => { state.melody = !state.melody; updateToggles(); });
+click('melody', nextMelody);
+
+function nextMelody() {
+  state.melody = MELODY_MODES[(MELODY_MODES.indexOf(state.melody) + 1) % MELODY_MODES.length];
+  updateToggles();
+}
 click('easy', () => toggleEasy(!state.easy));
 
 function toggleEasy(on) {

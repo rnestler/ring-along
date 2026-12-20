@@ -4,7 +4,8 @@ Play songs on your Rainbow Music Bells.
 
 A calm play-along screen for young kids: coloured notes slide toward a line, one lane per
 bell, with the lyrics underneath. The kids ring the real bells; the app only shows *when*.
-To learn a new song first, switch on **Melody** and the app plays the tune along with the notes.
+To learn a new song first, switch on **Melody** and the app plays the tune along with the notes
+(or only the chord roots, or both).
 For the youngest, **Easy** shows only the root of each chord: one bell per bar (or chord change) instead of the melody.
 Made for a TV or projector, with a group of kids sharing the 8 bells.
 
@@ -31,7 +32,7 @@ The live site is served by GitHub Pages from `main`.
 | Back | Esc | ◀ |
 | Slow / Normal | S | |
 | Metronome on / off | M | |
-| Melody on / off | P | |
+| Melody: off → tune → chords → both | P | |
 | Easy (chord roots only) on / off | E | |
 | Phone remote QR code | R | |
 

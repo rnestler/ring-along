@@ -2,6 +2,7 @@
 // Web Audio. The melody is off by default: the kids ring the real bells.
 
 import { beatInBar } from './player.js';
+import { easyVersion } from './easy.js';
 
 const LOOKAHEAD_MS = 25;
 const SCHEDULE_AHEAD_S = 0.1;
@@ -23,6 +24,23 @@ const PARTIALS = [
 // Bells 1–8 = C5 D5 E5 F5 G5 A5 B5 C6 (MIDI note numbers).
 const BELL_MIDI = [72, 74, 76, 77, 79, 81, 83, 84];
 
+/** Melody settings, cycled by the Melody toggle. */
+export const MELODY_MODES = ['off', 'tune', 'chords', 'both'];
+
+/**
+ * What the melody preview plays: 'tune' the melody, 'chords' the chord roots (what easy
+ * mode rings), 'both' the tune with the roots an octave lower, so the two stay apart.
+ */
+export function melodyVoices(song, mode) {
+  const tune = song.tune ?? song.notes;
+  const roots = (song.easy ? song.notes : easyVersion(song)?.notes) ?? [];
+  const voices = [];
+  if (mode === 'tune' || mode === 'both') voices.push({ notes: tune, octave: 0, next: 0 });
+  if (mode === 'chords') voices.push({ notes: roots, octave: 0, next: 0 });
+  if (mode === 'both') voices.push({ notes: roots, octave: -1, next: 0 });
+  return voices;
+}
+
 /** Frequency in Hz of the melody tone for a bell number (1–8). */
 export function bellFrequency(bell) {
   return 440 * 2 ** ((BELL_MIDI[bell - 1] - 69) / 12);
@@ -35,13 +53,12 @@ export class Clicker {
     this.sources = new Set();
   }
 
-  start(player, { metronome, melody }) {
+  start(player, { metronome, melody = 'off' }) {
     this.stop();
     this.player = player;
     this.metronome = metronome;
-    this.melody = melody;
+    this.voices = melodyVoices(player.song, melody);
     this.nextBeat = player.startBeat;
-    this.nextNote = 0;
     this.timer = setInterval(() => this.schedule(), LOOKAHEAD_MS);
     this.schedule();
   }
@@ -49,12 +66,11 @@ export class Clicker {
   schedule() {
     const p = this.player;
     const horizon = this.ctx.currentTime + SCHEDULE_AHEAD_S;
-    if (this.melody) {
-      const notes = p.song.tune ?? p.song.notes; // easy mode still plays the tune
-      while (this.nextNote < notes.length && p.timeOfBeat(notes[this.nextNote].startBeat) < horizon) {
-        const note = notes[this.nextNote];
-        this.strike(p.timeOfBeat(note.startBeat), note.bell);
-        this.nextNote += 1;
+    for (const v of this.voices) {
+      while (v.next < v.notes.length && p.timeOfBeat(v.notes[v.next].startBeat) < horizon) {
+        const note = v.notes[v.next];
+        this.strike(p.timeOfBeat(note.startBeat), note.bell, v.octave);
+        v.next += 1;
       }
     }
     while (p.timeOfBeat(this.nextBeat) < horizon) {
@@ -93,12 +109,12 @@ export class Clicker {
   }
 
   /** One soft bell strike: a quick attack, then each partial fades on its own. */
-  strike(time, bell) {
+  strike(time, bell, octave = 0) {
     if (time < this.ctx.currentTime) return;
     const out = this.ctx.createGain();
     out.gain.value = MELODY_VOLUME / PARTIALS.length;
     out.connect(this.ctx.destination);
-    const base = bellFrequency(bell);
+    const base = bellFrequency(bell) * 2 ** octave;
     const end = time + MELODY_RING_S;
     let left = PARTIALS.length;
     for (const [ratio, level, ring] of PARTIALS) {

@@ -102,8 +102,9 @@ LULLABY (Brahms)
   glow on the bell icon while its note sounds. No scores, no "miss".
 - **Layout:** notes move right to left in horizontal lanes (bell 1 at the bottom); lyrics in
   a strip at the bottom, each syllable under its note.
-- **Audio:** count-in + optional quiet metronome. Optional **Melody** toggle (off by default,
-  key P) plays the tune with a soft synthesized bell (bells 1–8 = C5–C6, rings and fades like a
+- **Audio:** count-in + optional quiet metronome. Optional **Melody** setting (off by default,
+  key P cycles off / tune / chords / both; chords = the roots easy mode rings, an octave lower
+  in "both") plays the tune with a soft synthesized bell (bells 1–8 = C5–C6, rings and fades like a
   real bell); volume in `MELODY_VOLUME` in `js/audio.js`.
 - **Easy mode:** toggle (key E) that replaces the melody by the chord roots from the songs'
   ABC chord symbols, a note at every bar line and chord change (`js/easy.js`). Lyrics and

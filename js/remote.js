@@ -167,8 +167,8 @@ function render() {
   $('r-normal').setAttribute('aria-pressed', s.speed === 'normal');
   $('r-metronome').setAttribute('aria-pressed', s.metronome);
   $('r-metronome').textContent = s.metronome ? 'Metronome: on' : 'Metronome: off';
-  $('r-melody').setAttribute('aria-pressed', s.melody);
-  $('r-melody').textContent = s.melody ? 'Melody: on' : 'Melody: off';
+  $('r-melody').setAttribute('aria-pressed', s.melody !== 'off');
+  $('r-melody').textContent = `Melody: ${s.melody}`;
   $('r-easy').setAttribute('aria-pressed', s.easy);
   $('r-easy').textContent = s.easy ? 'Easy: on' : 'Easy: off';
 
@@ -183,7 +183,11 @@ $('r-back').addEventListener('click', () => send({ type: 'action', action: 'back
 $('r-slow').addEventListener('click', () => send({ type: 'speed', value: 'slow' }));
 $('r-normal').addEventListener('click', () => send({ type: 'speed', value: 'normal' }));
 $('r-metronome').addEventListener('click', () => send({ type: 'metronome', value: !state?.metronome }));
-$('r-melody').addEventListener('click', () => send({ type: 'melody', value: !state?.melody }));
+const MELODY_MODES = ['off', 'tune', 'chords', 'both'];
+$('r-melody').addEventListener('click', () => {
+  const i = MELODY_MODES.indexOf(state?.melody);
+  send({ type: 'melody', value: MELODY_MODES[(i + 1) % MELODY_MODES.length] });
+});
 $('r-easy').addEventListener('click', () => send({ type: 'easy', value: !state?.easy }));
 
 // A phone that slept usually lost the connection: reconnect right away.

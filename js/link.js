@@ -4,6 +4,7 @@
 export const PEER_PREFIX = 'ringalong-';
 const ID_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789'; // no look-alikes (l, o, 0, 1)
 const ID_LENGTH = 10;
+const MELODY_MODES = ['off', 'tune', 'chords', 'both'];
 
 /** A new random peer id for the TV, e.g. "ringalong-k3f9x2qamh". */
 export function newPeerId(random = crypto.getRandomValues.bind(crypto)) {
@@ -35,7 +36,7 @@ export function peerIdFromHash(hash) {
  * Check a message from a phone. Returns a clean command or null.
  * {type:'action', action:'ok'|'back'} | {type:'select', index} |
  * {type:'speed', value:'slow'|'normal'} | {type:'metronome', value:boolean} |
- * {type:'melody', value:boolean} | {type:'easy', value:boolean} | {type:'hello'}
+ * {type:'melody', value:'off'|'tune'|'chords'|'both'} | {type:'easy', value:boolean} | {type:'hello'}
  */
 export function parseCommand(msg, songCount = Infinity) {
   if (!msg || typeof msg !== 'object') return null;
@@ -50,8 +51,9 @@ export function parseCommand(msg, songCount = Infinity) {
         : null;
     case 'speed':
       return msg.value === 'slow' || msg.value === 'normal' ? { type: 'speed', value: msg.value } : null;
-    case 'metronome':
     case 'melody':
+      return MELODY_MODES.includes(msg.value) ? { type: 'melody', value: msg.value } : null;
+    case 'metronome':
     case 'easy':
       return typeof msg.value === 'boolean' ? { type: msg.type, value: msg.value } : null;
     default:
@@ -69,7 +71,7 @@ export function stateMessage({ screen, songs, selected, song, speed, metronome, 
     song: song ? song.title : null,
     speed,
     metronome,
-    melody: !!melody,
+    melody: MELODY_MODES.includes(melody) ? melody : 'off',
     easy: !!easy,
     paused: !!paused,
     audioReady: !!audioReady,
