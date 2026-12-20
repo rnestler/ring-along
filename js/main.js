@@ -1,7 +1,8 @@
 // Screen state machine: song list → get your bells → play → well done.
 
 import { BELLS, bellInfo } from './bells.js';
-import { loadSongs } from './song.js';
+import { loadSongs, loadLocked, songsFromLocked } from './song.js';
+import { keyFor, unlockSongs, exportKey } from './lock.js';
 import { Player } from './player.js';
 import { Clicker } from './audio.js';
 import { Renderer } from './render.js';
@@ -208,6 +209,7 @@ async function togglePause() {
 // ---------- Actions ----------
 
 function act(action) {
+  if (!$('lock-overlay').hidden) return; // the password form handles its own keys
   // Any key closes the QR code overlay.
   if (!$('qr-overlay').hidden) {
     hideQr();
@@ -314,12 +316,78 @@ function hideQr() {
 click('remote-button', showQr);
 $('qr-overlay').addEventListener('click', hideQr);
 
+// ---------- Password-locked songs ----------
+
+const KEY_STORE = 'ringalong.songKey';
+let locked = null; // songs/locked.json, if the site has one
+
+function addUnlocked(texts) {
+  const titles = new Set(state.songs.map((s) => s.title));
+  const extra = songsFromLocked(texts).filter((s) => !titles.has(s.title)); // skip local copies
+  state.songs = [...state.songs, ...extra];
+  locked = null;
+  $('lock-button').hidden = true;
+  renderList();
+}
+
+async function tryRememberedKey() {
+  const savedKey = localStorage.getItem(KEY_STORE);
+  if (!savedKey) return;
+  try {
+    addUnlocked(await unlockSongs(locked, await keyFor(locked, { savedKey })));
+  } catch {
+    localStorage.removeItem(KEY_STORE); // the songs were locked again with a new password
+  }
+}
+
+function showLock() {
+  $('lock-error').hidden = true;
+  $('lock-password').value = '';
+  $('lock-overlay').hidden = false;
+  $('lock-password').focus();
+}
+
+function hideLock() {
+  $('lock-overlay').hidden = true;
+}
+
+$('lock-overlay').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const password = $('lock-password').value;
+  if (!password || !locked) return;
+  $('lock-ok').disabled = true;
+  $('lock-ok').textContent = 'Unlocking…';
+  try {
+    const key = await keyFor(locked, { password });
+    const texts = await unlockSongs(locked, key);
+    if ($('lock-remember').checked) localStorage.setItem(KEY_STORE, await exportKey(key));
+    hideLock();
+    addUnlocked(texts);
+  } catch (err) {
+    $('lock-error').textContent = err.name === 'WrongPassword' ? 'That password is not right.' : err.message;
+    $('lock-error').hidden = false;
+    $('lock-password').select();
+  } finally {
+    $('lock-ok').disabled = false;
+    $('lock-ok').textContent = 'Unlock';
+  }
+});
+$('lock-overlay').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') hideLock();
+});
+click('lock-cancel', hideLock);
+click('lock-button', showLock);
+
 // ---------- Start ----------
 
 loadSongs()
-  .then((songs) => {
+  .then(async (songs) => {
     state.songs = songs;
     renderList();
+    locked = await loadLocked();
+    if (!locked) return;
+    $('lock-button').hidden = false;
+    await tryRememberedKey();
   })
   .catch((e) => {
     $('list-error').textContent = `${e.message} Open Ring Along through a web server (see README).`;

@@ -54,6 +54,19 @@ Songs are ABC notation files in `songs/`. See [docs/song-format.md](docs/song-fo
 to add one, and [docs/songs.md](docs/songs.md) for how the bundled songs differ from the
 printed sheet.
 
+Songs that may not be published go into the git-ignored `songs/private/` folder (with its
+own `index.json`); they appear when running locally. For the live site, they are stored
+encrypted in `songs/locked.json`: click **🔒 More songs** on the song list and enter the
+password (optionally remembered on that device). After changing a private song, lock again
+and commit `songs/locked.json`:
+
+```sh
+node tools/lock-songs.mjs   # asks for the password
+```
+
+Anyone can download the encrypted file and try passwords on it, so use a long password,
+and keep it in the family. Old versions stay in the git history.
+
 ## Tests
 
 ```sh

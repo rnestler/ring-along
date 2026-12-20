@@ -31,6 +31,7 @@ const KEYS = {
 export function onAction(handler) {
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.target.closest?.('input, textarea, form')) return; // typing a password, not playing
     const action = KEYS[e.key];
     if (!action) return;
     e.preventDefault();

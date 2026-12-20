@@ -1,16 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parseAbc } from '../js/abc.js';
 
 const dir = new URL('../songs/', import.meta.url);
 const files = JSON.parse(readFileSync(new URL('index.json', dir), 'utf8'));
 
-test('the song list has all 8 songs', () => {
-  assert.equal(files.length, 8);
+// Git-ignored songs that may not be published; checked too when they are there.
+const privateDir = new URL('private/', dir);
+const privateFiles = existsSync(new URL('index.json', privateDir))
+  ? JSON.parse(readFileSync(new URL('index.json', privateDir), 'utf8')).map((f) => `private/${f}`)
+  : [];
+
+test('the song list has all 9 songs', () => {
+  assert.equal(files.length, 9);
 });
 
-for (const file of files) {
+for (const file of [...files, ...privateFiles]) {
   test(`${file} parses and is well-formed`, () => {
     const song = parseAbc(readFileSync(new URL(file, dir), 'utf8'));
     assert.ok(song.title && song.title !== 'Untitled', 'has a title');
