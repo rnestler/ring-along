@@ -58,6 +58,8 @@ With `L:1/4`: `C` = 1 beat, `C2` = 2, `C3/2` = 1½, `C/` or `C/2` = ½, `C//` = 
 - Bar lines `|` `||` `|]` are for reading only, but the tests check that every bar is full.
   A short first bar is a pickup and is fine.
 - Chord symbols in quotes (`"G7"`) are ignored.
+- Annotations (quotes starting with `^` or `_`) are shown in the lyric strip at the next
+  note or rest, like a syllable: `"_👏"z` shows a clap hint during a rest.
 - Not supported: repeats (`|:` `:|`; write the music out), `>` `<`, tuplets `(3`, chords `[CE]`.
 
 ## Lyrics

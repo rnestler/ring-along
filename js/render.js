@@ -65,6 +65,11 @@ export class Renderer {
       }
       this.lyrics.push({ note: n, text: n.syllable + (n.hyphen ? '-' : ''), end });
     });
+    // Hints such as 👏 for a clap sit in the lyric strip like a syllable.
+    for (const h of song.hints ?? []) {
+      this.lyrics.push({ note: { startBeat: h.startBeat }, text: h.text, end: h.startBeat + h.beats });
+    }
+    this.lyrics.sort((a, b) => a.note.startBeat - b.note.startBeat);
     this.resize();
   }
 

@@ -62,6 +62,15 @@ test('bar lines and chord symbols do not affect timing', () => {
   assert.deepEqual(s.barLines, [2, 4, 6]);
 });
 
+test('annotations become hints at the next note or rest', () => {
+  const s = parseAbc(tune('C "_👏"z/ "^clap"z/ "G7" D2 |'));
+  assert.deepEqual(s.hints, [
+    { startBeat: 1, beats: 0.5, text: '👏' },
+    { startBeat: 1.5, beats: 0.5, text: 'clap' },
+  ]);
+  assert.equal(s.notes.length, 2);
+});
+
 test('pickup bar sets barOffset', () => {
   const s = parseAbc(tune('E E | G4 E E |', 'M:3/4\nL:1/8\nQ:1/4=60\nK:C'));
   assert.equal(s.barOffset, 1);
