@@ -8,6 +8,37 @@ import { beatInBar } from './player.js';
 const BACKGROUND = '#151a2e';
 const FONT = 'ui-rounded, "Nunito", "Varela Round", "Trebuchet MS", system-ui, sans-serif';
 const FADE_BEATS = 0.2;
+const MAX_LYRIC_SHIFT_BEATS = 0.35; // how far a word may move away from its note
+
+/**
+ * Move labels apart so none overlap, each as close to where it wants to be as possible.
+ * items: [{x, w}] sorted by x (x = wanted centre, w = width). Returns the new centres.
+ * Touching labels form a group that is laid out side by side and centred on the
+ * average of what its labels want, so the shift is shared and stays small.
+ */
+export function spreadLabels(items, gap) {
+  const groups = []; // {first, n, width, sum}: sum of the left edges each label wants for the group
+  items.forEach((item, i) => {
+    let g = { first: i, n: 1, width: item.w, sum: item.x - item.w / 2 };
+    while (groups.length) {
+      const prev = groups[groups.length - 1];
+      if (prev.sum / prev.n + prev.width + gap <= g.sum / g.n) break;
+      groups.pop();
+      const shift = prev.width + gap; // g's labels now start this far into the group
+      g = { first: prev.first, n: prev.n + g.n, width: shift + g.width, sum: prev.sum + g.sum - g.n * shift };
+    }
+    groups.push(g);
+  });
+  const xs = [];
+  for (const g of groups) {
+    let left = g.sum / g.n;
+    for (let i = g.first; i < g.first + g.n; i++) {
+      xs.push(left + items[i].w / 2);
+      left += items[i].w + gap;
+    }
+  }
+  return xs;
+}
 
 function withAlpha(hex, alpha) {
   const n = parseInt(hex.slice(1), 16);
@@ -75,6 +106,29 @@ export class Renderer {
 
     this.lyricY = h * 0.89;
     this.fontPx = Math.round(Math.min(h * 0.06, w * 0.034));
+
+    // Lyrics sit under their notes, nudged apart where a short note has a long word.
+    // If that moves a word too far from its note, the font gets a bit smaller.
+    const fullPx = this.fontPx;
+    for (let scale = 1; scale >= 0.7; scale -= 0.1) {
+      this.fontPx = Math.round(fullPx * scale);
+      if (this.spreadLyrics() <= MAX_LYRIC_SHIFT_BEATS) break;
+    }
+  }
+
+  /** Place the lyrics for the current font size. Returns the largest shift in beats. */
+  spreadLyrics() {
+    const { c, pxPerBeat } = this;
+    c.font = `600 ${this.fontPx}px ${FONT}`;
+    this.lyricGap = this.fontPx * 0.5;
+    for (const l of this.lyrics) l.w = c.measureText(l.text).width;
+    const xs = spreadLabels(this.lyrics.map((l) => ({ x: l.note.startBeat * pxPerBeat, w: l.w })), this.lyricGap);
+    let most = 0;
+    this.lyrics.forEach((l, i) => {
+      l.pos = xs[i] / pxPerBeat;
+      most = Math.max(most, Math.abs(l.pos - l.note.startBeat));
+    });
+    return most;
   }
 
   /** Draw the frame for a song position (in beats). countInFrom: first count-in beat. */
@@ -193,10 +247,20 @@ export class Renderer {
     c.font = `600 ${this.fontPx}px ${FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
+    const shown = [];
     for (const l of this.lyrics) {
       if (beat >= l.end + FADE_BEATS) continue;
-      const x = Math.max(hitX + (l.note.startBeat - beat) * pxPerBeat, hitX);
-      if (x - this.fontPx * 3 > w) break;
+      const x = hitX + (l.pos - beat) * pxPerBeat;
+      if (x - l.w / 2 > w) break;
+      shown.push({ l, x: Math.max(x, hitX) }); // a word waits at the hit line while it is sung
+    }
+    // A word waiting at the hit line is pushed left by the next one, never covered by it.
+    for (let i = shown.length - 2; i >= 0; i--) {
+      const a = shown[i];
+      const b = shown[i + 1];
+      a.x = Math.min(a.x, b.x - (a.l.w + b.l.w) / 2 - this.lyricGap);
+    }
+    for (const { l, x } of shown) {
       let colour;
       if (beat >= l.end) colour = `rgba(255, 255, 255, ${1 - (beat - l.end) / FADE_BEATS})`;
       else if (beat >= l.note.startBeat) colour = '#ffffff';
