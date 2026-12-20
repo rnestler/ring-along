@@ -95,9 +95,11 @@ test('lyrics are aligned to the notes of the line above', () => {
   );
 });
 
-test('a tied note takes no syllable', () => {
-  const s = parseAbc(tune('C2-C D\nw: one two'));
+test('a tied note takes _ in the lyrics, as in standard ABC', () => {
+  const s = parseAbc(tune('C2-C D\nw: one _ two'));
   assert.deepEqual(s.notes.map((n) => n.syllable), ['one', 'two']);
+  assert.throws(() => parseAbc(tune('C2-C D\nw: one two three')), /falls on a tied note/);
+  assert.throws(() => parseAbc(tune('C2-C D\nw: one two')), /2 syllables.*3 notes/);
 });
 
 test('syllable count must match note count', () => {

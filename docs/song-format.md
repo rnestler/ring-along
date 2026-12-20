@@ -54,7 +54,8 @@ A number after the note multiplies the `L:` length; a slash divides it.
 With `L:1/4`: `C` = 1 beat, `C2` = 2, `C3/2` = 1½, `C/` or `C/2` = ½, `C//` = ¼.
 
 - Rest: `z` (takes lengths too: `z2`).
-- Tie: `C2-C` is one note, 3 beats long. It takes one syllable.
+- Tie: `C2-C` is one note, 3 beats long, rung once. As in standard ABC, the tied note still
+  counts for the lyrics: give it `_` (e.g. `w: long-_ note`); a syllable on it is an error.
 - Bar lines `|` `||` `|]` are for reading only, but the tests check that every bar is full.
   A short first bar is a pickup and is fine.
 - Chord symbols in quotes (`"C"`, `"G7"`, `"Am"`) give **easy mode** its notes: instead of

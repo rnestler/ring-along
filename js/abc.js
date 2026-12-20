@@ -154,6 +154,8 @@ function parseMusicLine(str, lineNo, colOffset, st) {
     if (st.tie) {
       if (st.tie.bell !== bell) err('A tie (-) must connect two notes of the same pitch.', startCol);
       st.tie.len += dur;
+      // Rings as part of the first note, but takes its own syllable (ABC standard: _ or *).
+      events.push({ tied: true, line: lineNo, col: colOffset + startCol + 1 });
       st.pos += dur;
       if (!tie) st.tie = null;
       continue;
@@ -170,12 +172,16 @@ function assignLyrics(notes, items, lineNo, musicLineNo) {
   const sylCount = items.length;
   if (sylCount !== notes.length) {
     throw new AbcError(
-      `The w: line has ${sylCount} syllables (counting _ and *), but the music on line ${musicLineNo} has ${notes.length} notes.`,
+      `The w: line has ${sylCount} syllables (counting _ and *), but the music on line ${musicLineNo} has ${notes.length} notes (counting tied notes).`,
       lineNo,
     );
   }
   items.forEach((item, k) => {
-    if (item.type === 'syl') {
+    if (notes[k].tied) {
+      if (item.type === 'syl') {
+        throw new AbcError(`"${item.text}" falls on a tied note (line ${musicLineNo}, column ${notes[k].col}); give the tied note _ instead.`, lineNo);
+      }
+    } else if (item.type === 'syl') {
       notes[k].syllable = item.text;
       notes[k].hyphen = item.hyphen;
     } else if (item.type === 'hold') {
@@ -237,7 +243,7 @@ export function parseAbc(text) {
     if (!keySeen) throw new AbcError('Music must come after the K: line.', lineNo);
     const indent = raw.length - raw.trimStart().length;
     const notes = parseMusicLine(raw.trimStart(), lineNo, indent, st);
-    allNotes.push(...notes);
+    allNotes.push(...notes.filter((n) => !n.tied));
     lastMusic = { notes, lineNo, hasLyrics: false };
   }
 
