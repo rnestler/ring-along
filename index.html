@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ring Along</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/peerjs-1.5.5.min.js"></script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -15,8 +16,15 @@
     </header>
     <p class="error" id="list-error" hidden></p>
     <div class="song-list" id="song-list"></div>
-    <p class="hint">▲ ▼ choose a song · Enter to open</p>
+    <p class="hint">▲ ▼ choose a song · Enter to open · R phone remote</p>
+    <button type="button" class="small remote-button" id="remote-button" hidden>📱 Phone remote</button>
   </section>
+
+  <div class="qr-overlay" id="qr-overlay" hidden>
+    <p class="qr-title">Scan with your phone to use it as a remote</p>
+    <div class="qr-code" id="qr-code"></div>
+    <p class="hint">Click or press any key to close</p>
+  </div>
 
   <section class="screen" id="screen-ready" hidden>
     <h1 id="ready-title"></h1>

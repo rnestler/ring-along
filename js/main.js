@@ -6,6 +6,8 @@ import { Player } from './player.js';
 import { Clicker } from './audio.js';
 import { Renderer } from './render.js';
 import { onAction } from './input.js';
+import { RemoteHost } from './remote-host.js';
+import qrcode from '../vendor/qrcode-generator-2.0.4.mjs';
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,12 +19,18 @@ const state = {
   speed: 'normal',
   metronome: false,
   audioCtx: null,
+  audioReady: false, // browsers allow sound only after a key press or click on the page
   clicker: null,
   player: null,
   frame: 0,
 };
 
 const renderer = new Renderer($('stage'));
+let remote = null;
+
+function notifyRemote() {
+  remote?.broadcast();
+}
 
 for (const b of BELLS) document.documentElement.style.setProperty(`--bell-${b.bell}`, b.colour);
 
@@ -30,6 +38,7 @@ function show(screen) {
   state.screen = screen;
   for (const el of document.querySelectorAll('.screen')) el.hidden = el.id !== `screen-${screen}`;
   if (screen === 'play') renderer.resize();
+  notifyRemote();
 }
 
 function bellDot(bell, big = false) {
@@ -83,6 +92,7 @@ function updateSelection() {
     el.classList.toggle('selected', i === state.selected);
     if (i === state.selected) el.scrollIntoView({ block: 'nearest' });
   });
+  notifyRemote();
 }
 
 function moveSelection(delta) {
@@ -123,15 +133,34 @@ function updateToggles() {
   $('speed-normal').setAttribute('aria-pressed', state.speed === 'normal');
   $('metronome').setAttribute('aria-pressed', state.metronome);
   $('metronome').textContent = state.metronome ? 'Metronome: on' : 'Metronome: off';
+  notifyRemote();
 }
 
-// ---------- Play ----------
+// ---------- Audio unlock ----------
 
-async function startPlay() {
+/** Create or wake the AudioContext. Only works during a key press or click. */
+function unlockAudio() {
   if (!state.audioCtx) {
     state.audioCtx = new AudioContext();
     state.clicker = new Clicker(state.audioCtx);
   }
+  if (state.audioReady || state.player?.paused) return;
+  const ready = () => {
+    if (state.audioCtx.state !== 'running' || state.audioReady) return;
+    state.audioReady = true;
+    notifyRemote();
+  };
+  if (state.audioCtx.state === 'running') ready();
+  else state.audioCtx.resume().then(ready, () => {});
+}
+
+window.addEventListener('keydown', unlockAudio, { capture: true });
+window.addEventListener('pointerdown', unlockAudio, { capture: true });
+
+// ---------- Play ----------
+
+async function startPlay() {
+  unlockAudio();
   if (state.audioCtx.state === 'suspended') await state.audioCtx.resume();
   stopPlay();
   const player = new Player(state.audioCtx, state.song, state.speed);
@@ -166,21 +195,25 @@ function stopPlay() {
 async function togglePause() {
   const p = state.player;
   if (!p) return;
-  if (p.paused) {
-    $('pause-overlay').hidden = true;
-    await p.resume();
-  } else {
-    $('pause-overlay').hidden = false;
-    await p.pause();
-  }
+  const resuming = p.paused;
+  $('pause-overlay').hidden = resuming;
+  const done = resuming ? p.resume() : p.pause();
+  notifyRemote();
+  await done;
 }
 
 // ---------- Actions ----------
 
 function act(action) {
+  // Any key closes the QR code overlay.
+  if (!$('qr-overlay').hidden) {
+    hideQr();
+    return;
+  }
   switch (state.screen) {
     case 'list':
-      if (action === 'ok') openSong();
+      if (action === 'remote') showQr();
+      else if (action === 'ok') openSong();
       else if (action === 'next') moveSelection(1);
       else if (action === 'prev') moveSelection(-1);
       break;
@@ -215,6 +248,62 @@ click('again', () => startPlay());
 click('choose', () => show('list'));
 $('stage').addEventListener('click', () => togglePause());
 $('pause-overlay').addEventListener('click', () => togglePause());
+
+// ---------- Phone remote ----------
+
+function remoteCommand(cmd) {
+  switch (cmd.type) {
+    case 'select':
+      if (state.screen === 'play') stopPlay();
+      state.selected = cmd.index;
+      updateSelection();
+      openSong();
+      break;
+    case 'speed':
+      state.speed = cmd.value;
+      updateToggles();
+      break;
+    case 'metronome':
+      state.metronome = cmd.value;
+      updateToggles();
+      break;
+    case 'action': {
+      // Starting needs sound, which only a key press or click on the TV can allow.
+      const starts = cmd.action === 'ok' && (state.screen === 'ready' || state.screen === 'done');
+      if (starts && !state.audioReady) return;
+      act(cmd.action);
+      break;
+    }
+  }
+}
+
+remote = new RemoteHost({
+  getState: () => ({ ...state, paused: state.player?.paused }),
+  onCommand: remoteCommand,
+  onConnect: hideQr,
+});
+const hasRemote = remote.start();
+$('remote-button').hidden = !hasRemote;
+
+// The QR code is only shown on request, large enough to scan from the sofa.
+function showQr() {
+  if (!hasRemote) return;
+  const box = $('qr-code');
+  if (!box.firstChild) {
+    const qr = qrcode(0, 'M');
+    qr.addData(remote.url);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true, alt: 'QR code for the phone remote' });
+  }
+  $('qr-overlay').hidden = false;
+}
+
+function hideQr() {
+  $('qr-overlay').hidden = true;
+}
+
+click('remote-button', showQr);
+$('qr-overlay').addEventListener('click', hideQr);
 
 // ---------- Start ----------
 
