@@ -64,7 +64,8 @@ password (optionally remembered on that device). After changing a private song, 
 and commit `songs/locked.json`:
 
 ```sh
-node tools/lock-songs.mjs   # asks for the password
+node tools/lock-songs.mjs     # asks for the password
+node tools/unlock-songs.mjs   # the reverse: restores songs/private/ (e.g. on another machine)
 ```
 
 Anyone can download the encrypted file and try passwords on it, so use a long password,

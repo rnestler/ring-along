@@ -122,7 +122,8 @@ LULLABY (Brahms)
   `songs/private/` (own `index.json`, plus `NOTES.md` with the adaptations); loaded only if
   present. For the live site, `node tools/lock-songs.mjs` encrypts them into
   `songs/locked.json` (AES-GCM, PBKDF2; `js/lock.js`), unlocked with a password via
-  "🔒 More songs". Never commit the password or the plain songs.
+  "🔒 More songs". `node tools/unlock-songs.mjs` restores `songs/private/` (with `NOTES.md`)
+  from it. Never commit the password or the plain songs.
 - **Tests:** `node --test` (parser + all bundled songs).
 
 ## Still open

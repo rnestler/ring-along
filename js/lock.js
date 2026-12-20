@@ -24,12 +24,15 @@ export async function deriveKey(password, salt, iterations = ITERATIONS) {
   );
 }
 
-/** Encrypt songs [{file, text}] with a password. Returns the locked.json object. */
-export async function lockSongs(password, songs, { iterations = ITERATIONS } = {}) {
+/**
+ * Encrypt songs [{file, text}] with a password. Returns the locked.json object.
+ * files: other text files to carry along (e.g. NOTES.md), only for tools/unlock-songs.mjs.
+ */
+export async function lockSongs(password, songs, { iterations = ITERATIONS, files = [] } = {}) {
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(password, salt, iterations);
-  const plain = new TextEncoder().encode(JSON.stringify({ songs }));
+  const plain = new TextEncoder().encode(JSON.stringify({ songs, files }));
   const data = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv }, key, plain));
   return { version: 1, kdf: 'PBKDF2-SHA256', iterations, salt: toB64(salt), iv: toB64(iv), data: toB64(data) };
 }
@@ -42,8 +45,8 @@ export async function keyFor(locked, { password, savedKey }) {
   return deriveKey(password, fromB64(locked.salt), locked.iterations);
 }
 
-/** Decrypt a locked file. Throws a WrongPassword error if the key does not fit. */
-export async function unlockSongs(locked, key) {
+/** Decrypt a locked file to {songs, files}. Throws a WrongPassword error if the key does not fit. */
+export async function unlockBundle(locked, key) {
   let plain;
   try {
     plain = await subtle().decrypt({ name: 'AES-GCM', iv: fromB64(locked.iv) }, key, fromB64(locked.data));
@@ -52,7 +55,13 @@ export async function unlockSongs(locked, key) {
     e.name = 'WrongPassword';
     throw e;
   }
-  return JSON.parse(new TextDecoder().decode(plain)).songs;
+  const { songs, files = [] } = JSON.parse(new TextDecoder().decode(plain));
+  return { songs, files };
+}
+
+/** Decrypt a locked file's songs [{file, text}]. */
+export async function unlockSongs(locked, key) {
+  return (await unlockBundle(locked, key)).songs;
 }
 
 /** Base64 of a key, to remember it on this device. */

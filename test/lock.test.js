@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { lockSongs, unlockSongs, keyFor, exportKey } from '../js/lock.js';
+import { lockSongs, unlockSongs, unlockBundle, keyFor, exportKey } from '../js/lock.js';
 
 const songs = [{ file: 'a.abc', text: 'X:1\nT:Ä song\nK:C\nC D E |\nw: Grüe-zi mit-enand\n' }];
 const FAST = { iterations: 1000 }; // the real files use many more
@@ -33,4 +33,12 @@ test('songs/locked.json, if there, is a well-formed locked file', () => {
   assert.equal(locked.version, 1);
   assert.ok(locked.iterations >= 600000);
   for (const k of ['salt', 'iv', 'data']) assert.equal(typeof locked[k], 'string');
+});
+
+test('extra files travel along in the locked bundle', async () => {
+  const files = [{ file: 'NOTES.md', text: '# Notes\n' }];
+  const locked = await lockSongs('a long test password', songs, { ...FAST, files });
+  const key = await keyFor(locked, { password: 'a long test password' });
+  assert.deepEqual(await unlockBundle(locked, key), { songs, files });
+  assert.deepEqual(await unlockSongs(locked, key), songs);
 });
