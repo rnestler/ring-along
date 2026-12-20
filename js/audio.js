@@ -1,5 +1,5 @@
-// Soft count-in and metronome clicks, scheduled ahead with Web Audio.
-// The app never plays the melody: the kids ring the real bells.
+// Soft count-in and metronome clicks, plus the optional melody, scheduled ahead with
+// Web Audio. The melody is off by default: the kids ring the real bells.
 
 import { beatInBar } from './player.js';
 
@@ -8,6 +8,26 @@ const SCHEDULE_AHEAD_S = 0.1;
 const COUNT_IN_VOLUME = 0.3;
 const METRONOME_VOLUME = 0.1;
 
+// Melody loudness (0–1). Change this to make the tune louder or softer than the bells.
+const MELODY_VOLUME = 0.2;
+// How long a struck bell rings before it has faded out, in seconds.
+const MELODY_RING_S = 1.6;
+// Bell-like partials: [frequency ratio, relative level, ring time factor].
+const PARTIALS = [
+  [1, 1, 1],
+  [2, 0.25, 0.6],
+  [3, 0.1, 0.4],
+  [4.2, 0.05, 0.25],
+];
+
+// Bells 1–8 = C5 D5 E5 F5 G5 A5 B5 C6 (MIDI note numbers).
+const BELL_MIDI = [72, 74, 76, 77, 79, 81, 83, 84];
+
+/** Frequency in Hz of the melody tone for a bell number (1–8). */
+export function bellFrequency(bell) {
+  return 440 * 2 ** ((BELL_MIDI[bell - 1] - 69) / 12);
+}
+
 export class Clicker {
   constructor(audioCtx) {
     this.ctx = audioCtx;
@@ -15,11 +35,13 @@ export class Clicker {
     this.sources = new Set();
   }
 
-  start(player, { metronome }) {
+  start(player, { metronome, melody }) {
     this.stop();
     this.player = player;
     this.metronome = metronome;
+    this.melody = melody;
     this.nextBeat = player.startBeat;
+    this.nextNote = 0;
     this.timer = setInterval(() => this.schedule(), LOOKAHEAD_MS);
     this.schedule();
   }
@@ -27,6 +49,14 @@ export class Clicker {
   schedule() {
     const p = this.player;
     const horizon = this.ctx.currentTime + SCHEDULE_AHEAD_S;
+    if (this.melody) {
+      const notes = p.song.notes;
+      while (this.nextNote < notes.length && p.timeOfBeat(notes[this.nextNote].startBeat) < horizon) {
+        const note = notes[this.nextNote];
+        this.strike(p.timeOfBeat(note.startBeat), note.bell);
+        this.nextNote += 1;
+      }
+    }
     while (p.timeOfBeat(this.nextBeat) < horizon) {
       const beat = this.nextBeat;
       if (beat >= p.song.totalBeats) {
@@ -62,11 +92,47 @@ export class Clicker {
     };
   }
 
+  /** One soft bell strike: a quick attack, then each partial fades on its own. */
+  strike(time, bell) {
+    if (time < this.ctx.currentTime) return;
+    const out = this.ctx.createGain();
+    out.gain.value = MELODY_VOLUME / PARTIALS.length;
+    out.connect(this.ctx.destination);
+    const base = bellFrequency(bell);
+    const end = time + MELODY_RING_S;
+    let left = PARTIALS.length;
+    for (const [ratio, level, ring] of PARTIALS) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = base * ratio;
+      gain.gain.setValueAtTime(0, time);
+      gain.gain.linearRampToValueAtTime(level, time + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + MELODY_RING_S * ring);
+      osc.connect(gain).connect(out);
+      osc.start(time);
+      osc.stop(end);
+      osc.fadeOut = out; // fade the whole strike when playback stops
+      this.sources.add(osc);
+      osc.onended = () => {
+        this.sources.delete(osc);
+        gain.disconnect();
+        if (--left === 0) out.disconnect();
+      };
+    }
+  }
+
   stop() {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    const now = this.ctx.currentTime;
     for (const osc of this.sources) {
-      try { osc.stop(); } catch { /* already stopped */ }
+      // A ringing bell is faded out quickly instead of cut off, which would crackle.
+      if (osc.fadeOut) {
+        osc.fadeOut.gain.cancelScheduledValues(now);
+        osc.fadeOut.gain.setTargetAtTime(0, now, 0.02);
+      }
+      try { osc.stop(osc.fadeOut ? now + 0.15 : 0); } catch { /* already stopped */ }
     }
     this.sources.clear();
   }

@@ -18,6 +18,7 @@ const state = {
   song: null,
   speed: 'normal',
   metronome: false,
+  melody: false, // play the tune along with the notes
   audioCtx: null,
   audioReady: false, // browsers allow sound only after a key press or click on the page
   clicker: null,
@@ -133,6 +134,8 @@ function updateToggles() {
   $('speed-normal').setAttribute('aria-pressed', state.speed === 'normal');
   $('metronome').setAttribute('aria-pressed', state.metronome);
   $('metronome').textContent = state.metronome ? 'Metronome: on' : 'Metronome: off';
+  $('melody').setAttribute('aria-pressed', state.melody);
+  $('melody').textContent = state.melody ? 'Melody: on' : 'Melody: off';
   notifyRemote();
 }
 
@@ -170,12 +173,12 @@ async function startPlay() {
   renderer.setSong(state.song);
   show('play');
   player.start();
-  state.clicker.start(player, { metronome: state.metronome });
+  state.clicker.start(player, { metronome: state.metronome, melody: state.melody });
   const loop = () => {
     if (state.player !== player) return;
     renderer.draw(player.beatAt(), player.startBeat);
     if (player.finished) {
-      stopPlay();
+      stopPlay({ letRing: true });
       $('done-title').textContent = state.song.title;
       show('done');
       return;
@@ -185,9 +188,9 @@ async function startPlay() {
   state.frame = requestAnimationFrame(loop);
 }
 
-function stopPlay() {
+function stopPlay({ letRing = false } = {}) {
   cancelAnimationFrame(state.frame);
-  state.clicker?.stop();
+  if (!letRing) state.clicker?.stop(); // at the natural end, the last bell may ring out
   if (state.player?.paused) state.audioCtx.resume();
   state.player = null;
 }
@@ -222,6 +225,7 @@ function act(action) {
       else if (action === 'prev' || action === 'back') show('list');
       else if (action === 'speed') { state.speed = state.speed === 'slow' ? 'normal' : 'slow'; updateToggles(); }
       else if (action === 'metronome') { state.metronome = !state.metronome; updateToggles(); }
+      else if (action === 'melody') { state.melody = !state.melody; updateToggles(); }
       break;
     case 'play':
       if (action === 'ok' || action === 'next') togglePause();
@@ -240,6 +244,7 @@ const click = (id, fn) => $(id).addEventListener('click', (e) => { e.currentTarg
 click('speed-slow', () => { state.speed = 'slow'; updateToggles(); });
 click('speed-normal', () => { state.speed = 'normal'; updateToggles(); });
 click('metronome', () => { state.metronome = !state.metronome; updateToggles(); });
+click('melody', () => { state.melody = !state.melody; updateToggles(); });
 click('start', () => startPlay());
 click('ready-back', () => show('list'));
 click('pause', () => togglePause());
@@ -265,6 +270,10 @@ function remoteCommand(cmd) {
       break;
     case 'metronome':
       state.metronome = cmd.value;
+      updateToggles();
+      break;
+    case 'melody':
+      state.melody = cmd.value;
       updateToggles();
       break;
     case 'action': {
