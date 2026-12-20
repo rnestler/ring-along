@@ -38,6 +38,7 @@ test('parseCommand accepts the known commands', () => {
   assert.deepEqual(parseCommand({ type: 'speed', value: 'slow' }), { type: 'speed', value: 'slow' });
   assert.deepEqual(parseCommand({ type: 'metronome', value: false }), { type: 'metronome', value: false });
   assert.deepEqual(parseCommand({ type: 'melody', value: true }), { type: 'melody', value: true });
+  assert.deepEqual(parseCommand({ type: 'easy', value: false }), { type: 'easy', value: false });
 });
 
 test('parseCommand drops extra fields', () => {
@@ -64,7 +65,7 @@ test('stateMessage sends only what the phone needs', () => {
   const song = { title: 'Twinkle', usedBells: [1, 4], notes: [{}] };
   const msg = stateMessage({
     screen: 'play', songs: [song, { title: 'bad.abc', error: 'oops' }], selected: 0, song,
-    speed: 'slow', metronome: true, melody: true, paused: undefined, audioReady: true, audioCtx: {},
+    speed: 'slow', metronome: true, melody: true, easy: true, paused: undefined, audioReady: true, audioCtx: {},
   });
   assert.deepEqual(msg, {
     type: 'state',
@@ -75,6 +76,7 @@ test('stateMessage sends only what the phone needs', () => {
     speed: 'slow',
     metronome: true,
     melody: true,
+    easy: true,
     paused: false,
     audioReady: true,
   });

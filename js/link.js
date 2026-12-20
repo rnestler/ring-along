@@ -35,7 +35,7 @@ export function peerIdFromHash(hash) {
  * Check a message from a phone. Returns a clean command or null.
  * {type:'action', action:'ok'|'back'} | {type:'select', index} |
  * {type:'speed', value:'slow'|'normal'} | {type:'metronome', value:boolean} |
- * {type:'melody', value:boolean} | {type:'hello'}
+ * {type:'melody', value:boolean} | {type:'easy', value:boolean} | {type:'hello'}
  */
 export function parseCommand(msg, songCount = Infinity) {
   if (!msg || typeof msg !== 'object') return null;
@@ -52,6 +52,7 @@ export function parseCommand(msg, songCount = Infinity) {
       return msg.value === 'slow' || msg.value === 'normal' ? { type: 'speed', value: msg.value } : null;
     case 'metronome':
     case 'melody':
+    case 'easy':
       return typeof msg.value === 'boolean' ? { type: msg.type, value: msg.value } : null;
     default:
       return null;
@@ -59,7 +60,7 @@ export function parseCommand(msg, songCount = Infinity) {
 }
 
 /** The state message the TV sends to phones. */
-export function stateMessage({ screen, songs, selected, song, speed, metronome, melody, paused, audioReady }) {
+export function stateMessage({ screen, songs, selected, song, speed, metronome, melody, easy, paused, audioReady }) {
   return {
     type: 'state',
     screen,
@@ -69,6 +70,7 @@ export function stateMessage({ screen, songs, selected, song, speed, metronome, 
     speed,
     metronome,
     melody: !!melody,
+    easy: !!easy,
     paused: !!paused,
     audioReady: !!audioReady,
   };

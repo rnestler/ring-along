@@ -57,7 +57,10 @@ With `L:1/4`: `C` = 1 beat, `C2` = 2, `C3/2` = 1½, `C/` or `C/2` = ½, `C//` = 
 - Tie: `C2-C` is one note, 3 beats long. It takes one syllable.
 - Bar lines `|` `||` `|]` are for reading only, but the tests check that every bar is full.
   A short first bar is a pickup and is fine.
-- Chord symbols in quotes (`"G7"`) are ignored.
+- Chord symbols in quotes (`"C"`, `"G7"`, `"Am"`) give **easy mode** its notes: instead of
+  the melody, the kids ring the chord's root (`"G7"` → bell 5) at every bar line and at every
+  chord change. Put a chord before the note where it starts; it lasts until the next one.
+  The root must be a bell (no `"Bb"` or `"F#m"`). A song without chords has no easy mode.
 - Annotations (quotes starting with `^` or `_`) are shown in the lyric strip at the next
   note or rest, like a syllable: `"_👏"z` shows a clap hint during a rest.
 - Not supported: repeats (`|:` `:|`; write the music out), `>` `<`, tuplets `(3`, chords `[CE]`.

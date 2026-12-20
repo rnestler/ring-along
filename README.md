@@ -5,6 +5,7 @@ Play songs on your Rainbow Music Bells.
 A calm play-along screen for young kids: coloured notes slide toward a line, one lane per
 bell, with the lyrics underneath. The kids ring the real bells; the app only shows *when*.
 To learn a new song first, switch on **Melody** and the app plays the tune along with the notes.
+For the youngest, **Easy** shows only the root of each chord: one bell per bar (or chord change) instead of the melody.
 Made for a TV or projector, with a group of kids sharing the 8 bells.
 
 **Play it: <https://ring-along.rnstlr.ch/>**
@@ -31,13 +32,14 @@ The live site is served by GitHub Pages from `main`.
 | Slow / Normal | S | |
 | Metronome on / off | M | |
 | Melody on / off | P | |
+| Easy (chord roots only) on / off | E | |
 | Phone remote QR code | R | |
 
 ## Phone remote
 
 Click **📱 Phone remote** on the TV's song list (or press R) to show a large QR code. Scan it
 with a phone to open a remote control:
-pick a song, start, pause, go back, switch Slow/Normal, the metronome and the melody, and see what the
+pick a song, start, pause, go back, switch Slow/Normal, the metronome, the melody and easy mode, and see what the
 TV is doing. Several phones can connect at once.
 
 - Browsers only allow sound after someone presses a key or clicks on the TV page. Opening the

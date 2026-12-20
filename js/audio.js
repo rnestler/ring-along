@@ -50,7 +50,7 @@ export class Clicker {
     const p = this.player;
     const horizon = this.ctx.currentTime + SCHEDULE_AHEAD_S;
     if (this.melody) {
-      const notes = p.song.notes;
+      const notes = p.song.tune ?? p.song.notes; // easy mode still plays the tune
       while (this.nextNote < notes.length && p.timeOfBeat(notes[this.nextNote].startBeat) < horizon) {
         const note = notes[this.nextNote];
         this.strike(p.timeOfBeat(note.startBeat), note.bell);

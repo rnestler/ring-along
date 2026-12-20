@@ -15,6 +15,12 @@ songs follow the well-known tune; every such change is listed here.
 | London Bridge | none | |
 | Lullaby (Brahms) | none | The sheet's line break falls two notes late ("be-dight" / "With"). **The syllable alignment of the first two lines is a best guess**: check by singing. |
 
+## Chords (easy mode)
+
+All songs have chord symbols for easy mode, in the key they are played in. No bell plays
+B♭, so a B♭ chord is written as Dm (Old MacDonald "had a **farm**", We Wish You a Merry
+Christmas), which shares two of its notes.
+
 ## Songs not on the sheet
 
 | Song | Changes | Notes |

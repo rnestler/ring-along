@@ -105,6 +105,9 @@ LULLABY (Brahms)
 - **Audio:** count-in + optional quiet metronome. Optional **Melody** toggle (off by default,
   key P) plays the tune with a soft synthesized bell (bells 1–8 = C5–C6, rings and fades like a
   real bell); volume in `MELODY_VOLUME` in `js/audio.js`.
+- **Easy mode:** toggle (key E) that replaces the melody by the chord roots from the songs'
+  ABC chord symbols, a note at every bar line and chord change (`js/easy.js`). Lyrics and
+  the melody preview keep following the tune. Every song needs chords (tested).
 - **Speed:** Slow (0.6×) / Normal.
 - **Controls:** keyboard, mouse and presenter remote (PageUp/PageDown/arrows, '.'/b, F5).
 - **Phone remote:** `remote.html`, paired via a QR code shown on request (button / R key on

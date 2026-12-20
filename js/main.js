@@ -4,6 +4,7 @@ import { BELLS, bellInfo } from './bells.js';
 import { loadSongs, loadLocked, songsFromLocked } from './song.js';
 import { keyFor, unlockSongs, exportKey } from './lock.js';
 import { Player } from './player.js';
+import { easyVersion } from './easy.js';
 import { Clicker } from './audio.js';
 import { Renderer } from './render.js';
 import { onAction } from './input.js';
@@ -20,6 +21,7 @@ const state = {
   speed: 'normal',
   metronome: false,
   melody: false, // play the tune along with the notes
+  easy: false, // ring only the chord roots (songs with chord symbols)
   audioCtx: null,
   audioReady: false, // browsers allow sound only after a key press or click on the page
   clicker: null,
@@ -114,12 +116,17 @@ function openSong() {
 
 // ---------- Get your bells ----------
 
+/** The song as it will be played: its easy version if easy mode is on and it has chords. */
+function playedSong() {
+  return (state.easy && easyVersion(state.song)) || state.song;
+}
+
 function renderReady() {
   const song = state.song;
   $('ready-title').textContent = song.title;
   const bells = $('ready-bells');
   bells.replaceChildren();
-  for (const b of song.usedBells) {
+  for (const b of playedSong().usedBells) {
     const item = document.createElement('div');
     item.className = 'ready-bell';
     const label = document.createElement('span');
@@ -137,6 +144,11 @@ function updateToggles() {
   $('metronome').textContent = state.metronome ? 'Metronome: on' : 'Metronome: off';
   $('melody').setAttribute('aria-pressed', state.melody);
   $('melody').textContent = state.melody ? 'Melody: on' : 'Melody: off';
+  const canEasy = !!state.song?.chords?.length;
+  $('easy').disabled = !canEasy;
+  $('easy').title = canEasy ? '' : 'This song has no chords yet';
+  $('easy').setAttribute('aria-pressed', state.easy && canEasy);
+  $('easy').textContent = state.easy && canEasy ? 'Easy: on' : 'Easy: off';
   notifyRemote();
 }
 
@@ -167,11 +179,12 @@ async function startPlay() {
   unlockAudio();
   if (state.audioCtx.state === 'suspended') await state.audioCtx.resume();
   stopPlay();
-  const player = new Player(state.audioCtx, state.song, state.speed);
+  const song = playedSong();
+  const player = new Player(state.audioCtx, song, state.speed);
   state.player = player;
   $('play-title').textContent = state.song.title;
   $('pause-overlay').hidden = true;
-  renderer.setSong(state.song);
+  renderer.setSong(song);
   show('play');
   player.start();
   state.clicker.start(player, { metronome: state.metronome, melody: state.melody });
@@ -228,6 +241,7 @@ function act(action) {
       else if (action === 'speed') { state.speed = state.speed === 'slow' ? 'normal' : 'slow'; updateToggles(); }
       else if (action === 'metronome') { state.metronome = !state.metronome; updateToggles(); }
       else if (action === 'melody') { state.melody = !state.melody; updateToggles(); }
+      else if (action === 'easy') toggleEasy(!state.easy);
       break;
     case 'play':
       if (action === 'ok' || action === 'next') togglePause();
@@ -247,6 +261,13 @@ click('speed-slow', () => { state.speed = 'slow'; updateToggles(); });
 click('speed-normal', () => { state.speed = 'normal'; updateToggles(); });
 click('metronome', () => { state.metronome = !state.metronome; updateToggles(); });
 click('melody', () => { state.melody = !state.melody; updateToggles(); });
+click('easy', () => toggleEasy(!state.easy));
+
+function toggleEasy(on) {
+  state.easy = on;
+  if (state.screen === 'ready') renderReady(); // the bells to get change
+  else updateToggles();
+}
 click('start', () => startPlay());
 click('ready-back', () => show('list'));
 click('pause', () => togglePause());
@@ -277,6 +298,9 @@ function remoteCommand(cmd) {
     case 'melody':
       state.melody = cmd.value;
       updateToggles();
+      break;
+    case 'easy':
+      toggleEasy(cmd.value);
       break;
     case 'action': {
       // Starting needs sound, which only a key press or click on the TV can allow.

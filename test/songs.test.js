@@ -30,5 +30,6 @@ for (const file of [...files, ...privateFiles]) {
       assert.ok(r < 1e-9 || song.beatsPerBar - r < 1e-9, `bar line at beat ${b} is not on a downbeat`);
     }
     assert.ok(song.tempoBpm >= 50 && song.tempoBpm <= 120, 'calm tempo');
+    assert.ok(song.chords.length > 0 && song.chords[0].startBeat <= song.barOffset + song.beatsPerBar, 'has chords for easy mode from the first bar');
   });
 }

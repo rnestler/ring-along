@@ -95,12 +95,17 @@ function parseMusicLine(str, lineNo, colOffset, st) {
     }
     if (ch === ':') err('Repeat signs are not supported: write the repeat out.', i);
     if (ch === '"') {
-      // Chord symbols ("Am") are ignored. Annotations ("^text" or "_text") are hints
-      // shown in the lyric strip at the next note or rest, e.g. "_👏"z for a clap.
+      // Chord symbols ("Am") give easy mode its notes. Annotations ("^text" or "_text") are
+      // hints shown in the lyric strip at the next note or rest, e.g. "_👏"z for a clap.
       const end = str.indexOf('"', i + 1);
       if (end < 0) err('Missing closing " quote.', i);
       const text = str.slice(i + 1, end);
       if (/^[\^_<>@]/.test(text) && text.length > 1) st.hint = text.slice(1).trim();
+      else if (/^[A-G]/.test(text)) {
+        // Chord symbol: its root is the bell for easy mode (see js/easy.js).
+        if (/^[A-G][#b]/.test(text)) err(`Chord "${text}": its root has no bell (only C D E F G A B).`, i);
+        st.chords.push({ pos: st.pos, bell: bellForAbcNote(text[0]), name: text, line: lineNo });
+      }
       i = end + 1;
       continue;
     }
@@ -181,7 +186,7 @@ function assignLyrics(notes, items, lineNo, musicLineNo) {
 
 /**
  * Parse an ABC tune into a song:
- * {title, tempoBpm, beatUnit, meter, beatsPerBar, barOffset, notes, usedBells, totalBeats, barLines, hints}
+ * {title, tempoBpm, beatUnit, meter, beatsPerBar, barOffset, notes, usedBells, totalBeats, barLines, hints, chords}
  * Note positions and lengths are in beats (the Q: unit).
  */
 export function parseAbc(text) {
@@ -192,7 +197,7 @@ export function parseAbc(text) {
   let tempo = null;
   let keySeen = false;
 
-  const st = { pos: 0, unit: 0, tie: null, barLines: [], hints: [], hint: null };
+  const st = { pos: 0, unit: 0, tie: null, barLines: [], hints: [], hint: null, chords: [] };
   const allNotes = [];
   let lastMusic = null; // { notes, lineNo, hasLyrics }
 
@@ -273,5 +278,6 @@ export function parseAbc(text) {
     totalBeats: toBeats(st.pos),
     barLines,
     hints: st.hints.map((h) => ({ startBeat: toBeats(h.pos), beats: toBeats(h.len), text: h.text })),
+    chords: st.chords.map((c) => ({ startBeat: toBeats(c.pos), bell: c.bell, name: c.name, line: c.line })),
   };
 }

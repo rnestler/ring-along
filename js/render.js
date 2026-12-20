@@ -75,11 +75,12 @@ export class Renderer {
     }
     // A held syllable (w: "_") stays visible and highlighted until the hold ends.
     this.lyrics = [];
-    song.notes.forEach((n, i) => {
+    const tune = song.tune ?? song.notes; // in easy mode the lyrics still follow the tune
+    tune.forEach((n, i) => {
       if (!n.syllable) return;
       let end = n.startBeat + n.beats;
-      for (let j = i + 1; j < song.notes.length && song.notes[j].hold; j++) {
-        end = song.notes[j].startBeat + song.notes[j].beats;
+      for (let j = i + 1; j < tune.length && tune[j].hold; j++) {
+        end = tune[j].startBeat + tune[j].beats;
       }
       this.lyrics.push({ note: n, text: n.syllable + (n.hyphen ? '-' : ''), end });
     });
