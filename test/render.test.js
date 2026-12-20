@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { spreadLabels } from '../js/render.js';
+import { spreadLabels, minLaneGap } from '../js/render.js';
 import { parseAbc } from '../js/abc.js';
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
@@ -38,4 +38,11 @@ test('no two lyrics overlap in any bundled song', () => {
       assert.ok(xs[i] - xs[i - 1] >= (items[i].w + items[i - 1].w) / 2 + 20 - 1e-9, `${file} #${i}`);
     }
   }
+});
+
+test('minLaneGap only counts notes on the same bell', () => {
+  const n = (bell, startBeat) => ({ bell, startBeat });
+  // Two quick notes on different bells (6 then 5) do not count; 1 ... 1 is 0.5 apart.
+  assert.equal(minLaneGap([n(1, 0), n(6, 0.25), n(5, 0.4), n(1, 0.5), n(1, 2)]), 0.5);
+  assert.equal(minLaneGap([n(1, 0), n(2, 1)]), Infinity);
 });

@@ -40,6 +40,17 @@ export function spreadLabels(items, gap) {
   return xs;
 }
 
+/** Shortest time in beats between two notes on the same bell (Infinity if none repeat). */
+export function minLaneGap(notes) {
+  const last = new Map();
+  let gap = Infinity;
+  for (const n of notes) {
+    if (last.has(n.bell)) gap = Math.min(gap, n.startBeat - last.get(n.bell));
+    last.set(n.bell, n.startBeat);
+  }
+  return gap;
+}
+
 function withAlpha(hex, alpha) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
@@ -101,9 +112,10 @@ export class Renderer {
     this.iconX = w * 0.075;
     this.iconR = Math.min(laneH * 0.4, h * 0.055, w * 0.04);
 
-    // Scroll speed: about two bars visible, but short notes must not overlap.
+    // Scroll speed: about two bars visible, but notes in the same lane must not overlap.
+    // Quick notes on different bells may sit closer: they are in different lanes.
     const ahead = w - this.hitX;
-    const minBeats = Math.min(...song.notes.map((n) => n.beats));
+    const minBeats = minLaneGap(song.notes);
     const rTarget = Math.min(laneH * 0.38, h * 0.05);
     const visibleBeats = Math.max(6, 2 * song.beatsPerBar);
     this.pxPerBeat = Math.min(ahead / 3, Math.max(ahead / visibleBeats, (2.3 * rTarget) / minBeats));
