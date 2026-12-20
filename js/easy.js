@@ -1,6 +1,7 @@
 // Easy mode: instead of the melody, ring the root of the chord: at every bar line, at every
-// chord change, and on every other beat where the melody starts a note (not in a rest or
-// while the melody holds a longer note). The lyrics and the melody preview still follow the tune.
+// chord change, and on every other beat where the melody starts a note (not while the melody
+// holds a longer note). If the melody rests at a bar line or chord change, the root waits for
+// the melody's next note. The lyrics and the melody preview still follow the tune.
 
 const EPS = 1e-9;
 
@@ -20,13 +21,16 @@ export function easyVersion(song) {
   const times = [...starts].filter((t) => t >= chords[0].startBeat - EPS && t < song.totalBeats - EPS);
   times.sort((a, b) => a - b);
 
+  const sounding = (t) => song.notes.some((n) => n.startBeat <= t + EPS && t < n.startBeat + n.beats - EPS);
   const notes = [];
   let c = 0;
   times.forEach((t, i) => {
     while (c + 1 < chords.length && chords[c + 1].startBeat <= t + EPS) c++;
     const end = i + 1 < times.length ? times[i + 1] : song.totalBeats;
-    if (end - t < EPS) return;
-    notes.push({ bell: chords[c].bell, startBeat: t, beats: end - t, syllable: null, hyphen: false, hold: false, line: chords[c].line });
+    // In a rest: wait for the melody's next note before the next boundary, or stay silent.
+    const start = sounding(t) ? t : song.notes.find((n) => n.startBeat > t + EPS && n.startBeat < end - EPS)?.startBeat;
+    if (start === undefined || end - start < EPS) return;
+    notes.push({ bell: chords[c].bell, startBeat: start, beats: end - start, syllable: null, hyphen: false, hold: false, line: chords[c].line });
   });
 
   return {

@@ -108,7 +108,7 @@ LULLABY (Brahms)
   real bell); volume in `MELODY_VOLUME` in `js/audio.js`.
 - **Easy mode:** toggle (key E) that replaces the melody by the chord roots from the songs'
   ABC chord symbols, a note at every bar line, chord change and beat where the melody starts
-  a note (not in rests or held notes) (`js/easy.js`). Lyrics and
+  a note (not in held notes; in a rest it waits for the melody) (`js/easy.js`). Lyrics and
   the melody preview keep following the tune. Every song needs chords (tested).
 - **Speed:** Slow (0.6×) / Normal.
 - **Controls:** keyboard, mouse and presenter remote (PageUp/PageDown/arrows, '.'/b, F5).

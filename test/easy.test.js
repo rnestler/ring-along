@@ -35,6 +35,13 @@ test('easy mode skips a pickup before the first chord', () => {
   assert.deepEqual(simple(easyVersion(s).notes), [[1, 1, 2], [1, 3, 2], [4, 5, 4]]);
 });
 
+test('in a rest the root waits for the melody', () => {
+  // Bar 1 starts with a rest: the root comes with the melody on beat 2.
+  // The G chord starts in a rest (z/) and waits for the off-beat D/; the C chord has only rests.
+  const s = parseAbc(tune('"C" z E E E | E2 "G" z/ D/ D | "C" z4 | "F" F4 |'));
+  assert.deepEqual(simple(easyVersion(s).notes), [[1, 1, 1], [1, 2, 1], [1, 3, 1], [1, 4, 2], [5, 6.5, 0.5], [5, 7, 1], [4, 12, 4]]);
+});
+
 test('a song without chords has no easy version', () => {
   assert.equal(easyVersion(parseAbc(tune('C D E F |'))), null);
 });
